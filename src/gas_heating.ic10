@@ -1,0 +1,20 @@
+alias temperature r0
+alias termostat r1
+alias difference r2
+alias on r3
+# constants
+define Kelvin 273.15
+# devices
+alias sensor d0
+alias valve d1
+alias temperature_setting d2
+
+Start:
+yield
+
+l temperature sensor Temperature
+sub temperature temperature Kelvin
+l termostat temperature_setting Setting
+slt on temperature termostat
+s valve On on
+j Start
