@@ -1,0 +1,79 @@
+define silo 1155865682
+define display -2041948072
+define partition_silos 20
+define partition_display 30
+alias index r0
+alias line r1
+alias offset r2
+alias address r3
+alias value r4
+alias silo_id r5
+alias display_id r6
+
+clr db
+move index 0
+
+init_loop:
+
+mul offset index 4
+add line first offset
+j line
+
+first:
+lbn silo_id silo HASH("Silo Coal") ReferenceId Maximum
+lbn display_id display HASH("display coal") ReferenceId Maximum
+j pushing
+
+lbn silo_id silo HASH("Silo Silver") ReferenceId Maximum
+lbn display_id display HASH("display silver") ReferenceId Maximum
+j pushing
+
+lbn silo_id silo HASH("Silo Lead") ReferenceId Maximum
+lbn display_id display HASH("display lead") ReferenceId Maximum
+j pushing
+
+lbn silo_id silo HASH("Silo Nickel") ReferenceId Maximum
+lbn display_id display HASH("display nickel") ReferenceId Maximum
+j pushing
+
+lbn silo_id silo HASH("Silo Iron") ReferenceId Maximum
+lbn display_id display HASH("display iron") ReferenceId Maximum
+j pushing
+
+lbn silo_id silo HASH("Silo Silicon") ReferenceId Maximum
+lbn display_id display HASH("display silicon") ReferenceId Maximum
+j pushing
+
+lbn silo_id silo HASH("Silo Copper") ReferenceId Maximum
+lbn display_id display HASH("display copper") ReferenceId Maximum
+j pushing
+
+lbn silo_id silo HASH("Silo Gold") ReferenceId Maximum
+lbn display_id display HASH("display gold") ReferenceId Maximum
+pushing:
+add address partition_silos index
+put db address silo_id
+
+add address partition_display index
+put db address display_id
+
+add index index 1
+blt index 8 init_loop
+
+start:
+yield
+move index 0
+update_loop:
+add address partition_silos index
+get silo_id db address
+
+add address partition_display index
+get display_id db address
+
+l value silo_id Quantity
+s display_id Setting value
+put db index value
+
+add index index 1
+blt index 8 update_loop
+j start
