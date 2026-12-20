@@ -1,0 +1,47 @@
+define Kelvin 273.15
+
+define temperature_minimum -100
+define temperature_maximum -80
+define pressure_maximum 40000
+
+define analyzer 435685051
+define powered_vent -785498334
+
+alias analyzer_oxygen r0
+alias vent r1
+alias temperature r15
+alias pressure r14
+alias vent_on r13
+
+lbn analyzer_oxygen analyzer HASH("Analyzer Oxygen") ReferenceId Maximum
+lbn vent powered_vent HASH("Oxygen Vent") ReferenceId Maximum
+
+start:
+yield
+
+l vent_on vent On
+l pressure analyzer_oxygen Pressure
+l temperature analyzer_oxygen Temperature
+
+sub temperature temperature Kelvin
+
+beq vent_on 0 check_on
+beq vent_on 1 check_off
+
+j start
+
+check_on:
+# is it safe to start
+blt temperature temperature_maximum start
+bgt pressure pressure_maximum start
+s vent On 1
+j start
+
+check_off:
+# is it safe to continue
+blt temperature temperature_minimum shut_down
+bgt pressure pressure_maximum shut_down
+j start
+shut_down:
+s vent On 0
+j start
