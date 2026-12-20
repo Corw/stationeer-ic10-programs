@@ -1,0 +1,59 @@
+define Kelvin 273.15
+
+define temperature_minimum -100
+define temperature_maximum 20
+define pressure_minimum 5000
+define pressure_maximum 40000
+define temperature_difference 100
+
+define valve -1280984102
+define analyzer 435685051
+
+alias valve_radiator r0
+alias valve_oxygen r1
+alias analyzer_helium r2
+alias analyzer_oxygen r4
+alias value r10
+alias oxygen_safe r15
+alias helium_temperature r14
+alias valve_radiator_on r13
+alias valve_oxygen_on r12
+
+lbn valve_radiator valve HASH("Valve Radiator Cooling") ReferenceId Maximum
+lbn valve_oxygen valve HASH("Valve Oxygen  Cooling") ReferenceId Maximum
+lbn analyzer_helium analyzer HASH("Analyzer Helium") ReferenceId Maximum
+lbn analyzer_oxygen analyzer HASH("Analyzer Oxygen") ReferenceId Maximum
+
+start:
+jal check_oxygen_safe
+
+select valve_oxygen_on oxygen_safe 1 0
+select valve_radiator_on oxygen_safe 0 1
+
+s valve_oxygen On valve_oxygen_on
+s valve_radiator On valve_radiator_on
+
+j start
+check_oxygen_safe:
+move oxygen_safe 0
+
+l value analyzer_oxygen Pressure
+# oxygen must be above minimum pressure
+blt value pressure_minimum ra
+# oxygen must be below maximum pressure
+bgt value pressure_maximum ra
+
+l value analyzer_oxygen Temperature
+sub value value Kelvin
+blt value temperature_minimum ra
+# oxygen must be below maximum temperatue
+bgt value temperature_maximum ra
+
+l helium_temperature analyzer_helium Temperature
+sub helium_temperature helium_temperature Kelvin
+sub value helium_temperature value
+# temperature difference must be above threshold
+blt value temperature_difference ra
+
+move oxygen_safe 1
+j ra
