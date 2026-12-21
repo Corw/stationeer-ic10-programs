@@ -92,8 +92,6 @@ put db address value
 add address partition_silos index
 get silo_id db address
 s silo_id ClearMemory 1
-select value value 1 0
-s silo_id Open value
 add index index 1
 blt index 8 delivery_starting_loop
 s db Setting 0
@@ -110,8 +108,10 @@ sub value requested delivered
 add address partition_display_delivering index
 get display_delivering_id db address
 s display_delivering_id Setting value
+blez value deliver_continue
+l value silo_id Dispense
 bgtz value deliver_continue
-s silo_id Open 0
+s silo_id Dispense 1
 deliver_continue:
 add index index 1
 blt index 8 deliver_loop
