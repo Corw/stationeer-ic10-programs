@@ -1,11 +1,12 @@
 define silo 1155865682
 define display -2041948072
-define partition_requested 0
-define partition_supply 10
-define partition_delivering 20
-define partition_silos 30
-define partition_display_available 40
-define partition_display_delivering 50
+define diode 1311586884
+define part_requested 0
+define part_supply 10
+define part_delivering 20
+define part_silos 30
+define part_display_available 40
+define part_display_delivering 50
 alias index r0
 alias line r1
 alias offset r2
@@ -16,6 +17,7 @@ alias display_available_id r6
 alias display_delivering_id r7
 alias requested r8
 alias delivered r9
+alias mixing r10
 clr db # init starting
 move index 0
 init_loop:
@@ -55,60 +57,63 @@ j pushing
 lbn silo_id silo HASH("Silo Gold") ReferenceId Maximum
 lbn display_available_id display HASH("display gold") ReferenceId Maximum
 lbn display_delivering_id display HASH("delivering gold") ReferenceId Maximum
+lbn mixing diode HASH("Mixing") ReferenceId Maximum
 pushing:
-add address partition_silos index
+add address part_silos index
 put db address silo_id
-add address partition_display_available index
+add address part_display_available index
 put db address display_available_id
-add address partition_display_delivering index
+add address part_display_delivering index
 put db address display_delivering_id
 s display_delivering_id Color Color.Yellow
 add index index 1
 blt index 8 init_loop
-
 start:
 yield
 move index 0
 update_loop:
-add address partition_silos index
+add address part_silos index
 get silo_id db address
-add address partition_display_available index
+add address part_display_available index
 get display_available_id db address
 l value silo_id Quantity
 s display_available_id Setting value
-add address partition_supply index
+add address part_supply index
 put db address value
 add index index 1
 blt index 8 update_loop
-
 l value db Setting
 beqz value delivery
 move index 0
 delivery_starting_loop:
-add address partition_requested index
+add address part_requested index
 get value db address
-add address partition_delivering index
+add address part_delivering index
 put db address value
-add address partition_silos index
+add address part_silos index
 get silo_id db address
 s silo_id ClearMemory 1
 add index index 1
 blt index 8 delivery_starting_loop
 s db Setting 0
 delivery:
+s mixing On 0
+s mixing Color Color.Green
 move index 0
 deliver_loop:
-add address partition_delivering index
+add address part_delivering index
 get requested db address
 beqz requested deliver_continue
-add address partition_silos index
+add address part_silos index
 get silo_id db address
 l delivered silo_id ExportCount
 sub value requested delivered
-add address partition_display_delivering index
+add address part_display_delivering index
 get display_delivering_id db address
 s display_delivering_id Setting value
 blez value deliver_continue
+s mixing On 1
+s mixing Color Color.Yellow
 l value silo_id Dispense
 bgtz value deliver_continue
 s silo_id Dispense 1
