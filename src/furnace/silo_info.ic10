@@ -1,64 +1,68 @@
 define silo 1155865682
 define display -2041948072
-define partition_supply 0
-define partition_requested 10
-define partition_silos 20
-define partition_display 30
+define partition_requested 0
+define partition_supply 10
+define partition_delivering 20
+define partition_silos 30
+define partition_display_available 40
+define partition_display_delivering 50
 alias index r0
 alias line r1
 alias offset r2
 alias address r3
 alias value r4
 alias silo_id r5
-alias display_id r6
-
-clr db
+alias display_available_id r6
+alias display_delivering_id r7
+alias requested r8
+alias delivered r9
+clr db # init starting
 move index 0
-
 init_loop:
-
 mul offset index 4
+add offset offset 1
 add line first offset
 j line
-
 first:
 lbn silo_id silo HASH("Silo Coal") ReferenceId Maximum
-lbn display_id display HASH("display coal") ReferenceId Maximum
+lbn display_available_id display HASH("display coal") ReferenceId Maximum
+lbn display_delivering_id display HASH("delivering coal") ReferenceId Maximum
 j pushing
-
 lbn silo_id silo HASH("Silo Silver") ReferenceId Maximum
-lbn display_id display HASH("display silver") ReferenceId Maximum
+lbn display_available_id display HASH("display silver") ReferenceId Maximum
+lbn display_delivering_id display HASH("delivering silver") ReferenceId Maximum
 j pushing
-
 lbn silo_id silo HASH("Silo Lead") ReferenceId Maximum
-lbn display_id display HASH("display lead") ReferenceId Maximum
+lbn display_available_id display HASH("display lead") ReferenceId Maximum
+lbn display_delivering_id display HASH("delivering lead") ReferenceId Maximum
 j pushing
-
 lbn silo_id silo HASH("Silo Nickel") ReferenceId Maximum
-lbn display_id display HASH("display nickel") ReferenceId Maximum
+lbn display_available_id display HASH("display nickel") ReferenceId Maximum
+lbn display_delivering_id display HASH("delivering nickel") ReferenceId Maximum
 j pushing
-
 lbn silo_id silo HASH("Silo Iron") ReferenceId Maximum
-lbn display_id display HASH("display iron") ReferenceId Maximum
+lbn display_available_id display HASH("display iron") ReferenceId Maximum
+lbn display_delivering_id display HASH("delivering iron") ReferenceId Maximum
 j pushing
-
 lbn silo_id silo HASH("Silo Silicon") ReferenceId Maximum
-lbn display_id display HASH("display silicon") ReferenceId Maximum
+lbn display_available_id display HASH("display silicon") ReferenceId Maximum
+lbn display_delivering_id display HASH("delivering silicon") ReferenceId Maximum
 j pushing
-
 lbn silo_id silo HASH("Silo Copper") ReferenceId Maximum
-lbn display_id display HASH("display copper") ReferenceId Maximum
+lbn display_available_id display HASH("display copper") ReferenceId Maximum
+lbn display_delivering_id display HASH("delivering copper") ReferenceId Maximum
 j pushing
-
 lbn silo_id silo HASH("Silo Gold") ReferenceId Maximum
-lbn display_id display HASH("display gold") ReferenceId Maximum
+lbn display_available_id display HASH("display gold") ReferenceId Maximum
+lbn display_delivering_id display HASH("delivering gold") ReferenceId Maximum
 pushing:
 add address partition_silos index
 put db address silo_id
-
-add address partition_display index
-put db address display_id
-
+add address partition_display_available index
+put db address display_available_id
+add address partition_display_delivering index
+put db address display_delivering_id
+s display_delivering_id Color Color.Yellow
 add index index 1
 blt index 8 init_loop
 
@@ -68,14 +72,48 @@ move index 0
 update_loop:
 add address partition_silos index
 get silo_id db address
-
-add address partition_display index
-get display_id db address
-
+add address partition_display_available index
+get display_available_id db address
 l value silo_id Quantity
-s display_id Setting value
-put db index value
-
+s display_available_id Setting value
+add address partition_supply index
+put db address value
 add index index 1
 blt index 8 update_loop
+
+l value db Setting
+beqz value delivery
+move index 0
+delivery_starting_loop:
+add address partition_requested index
+get value db address
+add address partition_delivering index
+put db address value
+add address partition_silos index
+get silo_id db address
+s silo_id ExportCount 0
+select value value 1 0
+s silo_id Open value
+add index index 1
+blt index 8 delivery_starting_loop
+s db Setting 0
+delivery:
+move index 0
+deliver_loop:
+add address partition_delivering index
+get requested db address
+beqz requested deliver_continue
+add address partition_silos index
+get silo_id db address
+l delivered silo_id ExportCount
+sub value requested delivered
+add address partition_display_delivering index
+get display_delivering_id db address
+s display_delivering_id Setting value
+bgtz value deliver_continue
+s silo_id Open 0
+deliver_continue:
+add index index 1
+blt index 8 deliver_loop
+
 j start
