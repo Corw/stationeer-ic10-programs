@@ -1,5 +1,7 @@
 define silo 1155865682
 define display -2041948072
+define partition_supply 0
+define partition_requested 10
 define partition_silos 20
 define partition_display 30
 alias index r0
