@@ -1,0 +1,125 @@
+define display -2041948072
+define button 1462769197
+define numpad -377257892
+define big_button -1446063838
+define partition_requested 10
+define partition_button 20
+define partition_display 30
+alias index r0
+alias line r1
+alias offset r2
+alias address r3
+alias value r4
+alias button_id r5
+alias display_id r6
+alias pad r7
+alias return r8
+alias start_button r9
+alias selected r10
+alias reset r11
+
+clr db
+move index 0
+move selected -1
+
+init_loop:
+mul offset index 3
+add offset offset 1
+add line first offset
+j line
+first:
+lbn button_id button HASH("button coal") ReferenceId Maximum
+lbn display_id display HASH("display request coal") ReferenceId Maximum
+j pushing
+lbn button_id button HASH("button silver") ReferenceId Maximum
+lbn display_id display HASH("display request silver") ReferenceId Maximum
+j pushing
+lbn button_id button HASH("button lead") ReferenceId Maximum
+lbn display_id display HASH("display request lead") ReferenceId Maximum
+j pushing
+lbn button_id button HASH("button nickel") ReferenceId Maximum
+lbn display_id display HASH("display request nickel") ReferenceId Maximum
+j pushing
+lbn button_id button HASH("button iron") ReferenceId Maximum
+lbn display_id display HASH("display request iron") ReferenceId Maximum
+j pushing
+lbn button_id button HASH("button silicon") ReferenceId Maximum
+lbn display_id display HASH("display request silicon") ReferenceId Maximum
+j pushing
+lbn button_id button HASH("button copper") ReferenceId Maximum
+lbn display_id display HASH("display request copper") ReferenceId Maximum
+j pushing
+lbn button_id button HASH("button gold") ReferenceId Maximum
+lbn display_id display HASH("display request gold") ReferenceId Maximum
+pushing:
+add address partition_button index
+put db address button_id
+add address partition_display index
+put db address display_id
+s button_id On 0
+s button_id Color Color.Gray
+add index index 1
+blt index 8 init_loop
+
+lbn pad numpad HASH("Request Num Pad") ReferenceId Maximum
+lbn return button HASH("Request Return") ReferenceId Maximum
+lbn start_button big_button HASH("START") ReferenceId Maximum
+lbn reset button HASH("Reset") ReferenceId Maximum
+s reset Color Color.Yellow
+s reset On 0
+start:
+yield
+move index 0
+active_loop:
+add address partition_button index
+get button_id db address
+l value button_id Activate
+beqz value active_continue
+beq selected index active_continue
+move selected index
+jal change_selected
+active_continue:
+add index index 1
+blt index 8 active_loop
+bltz selected start
+l value return Activate # handler return press
+beqz value handle_reset_button
+add address partition_display selected
+get display_id db address
+l value pad Setting
+s display_id Setting value
+handle_reset_button:
+l value reset Activate # handler reset press
+beqz value handle_start_button
+move index 0
+reset_loop:
+add address partition_display index
+get display_id db address
+s display_id Setting 0
+add index index 1
+blt index 8 reset_loop
+handle_start_button:
+l value start_button Activate # handler start press
+beqz value start
+move index 0
+request_loop:
+add address partition_display index
+get display_id db address
+l value display_id Setting
+put d0 index value
+add index index 1
+blt index 8 request_loop
+s d0 Setting 1
+j start
+change_selected:
+move index 0
+change_selected_loop:
+add address partition_button index
+get button_id db address
+seq value selected index
+s button_id On value
+select value value Color.Green Color.Gray
+s button_id Color value
+add index index 1
+blt index 8 change_selected_loop
+j ra
