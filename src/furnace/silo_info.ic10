@@ -91,7 +91,7 @@ add address partition_delivering index
 put db address value
 add address partition_silos index
 get silo_id db address
-s silo_id ExportCount 0
+s silo_id ClearMemory 1
 select value value 1 0
 s silo_id Open value
 add index index 1
