@@ -18,7 +18,6 @@ alias display_delivering_id r7
 alias requested r8
 alias delivered r9
 alias mixing r10
-clr db # init starting
 move index 0
 init_loop:
 mul offset index 4
@@ -106,6 +105,8 @@ get requested db address
 beqz requested deliver_continue
 add address part_silos index
 get silo_id db address
+l value silo_id Dispense
+bgtz value deliver_continue
 l delivered silo_id ExportCount
 sub value requested delivered
 add address part_display_delivering index
@@ -114,11 +115,8 @@ s display_delivering_id Setting value
 blez value deliver_continue
 s mixing On 1
 s mixing Color Color.Yellow
-l value silo_id Dispense
-bgtz value deliver_continue
 s silo_id Dispense 1
 deliver_continue:
 add index index 1
 blt index 8 deliver_loop
-
 j start
