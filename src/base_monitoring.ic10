@@ -1,6 +1,7 @@
 alias buffer r0
 alias stateWeather r1
 alias weatherFlag r2
+alias tablet_link d0
 
 # constants
 define Kelvin 273.15
@@ -16,7 +17,6 @@ define alarm 1922318669
 define gauge -1252835556
 define daylightSensor 1076425094
 define flashingLight -1535893860
-
 
 # devices
 define baseGasSensor HASH("Base Gas Sensor")
@@ -93,6 +93,11 @@ sb diodeWeather On 1
 sbn alarm alarmWeather On 1
 
 sbn flashingLight flashingLightWeather On 1
+s tablet_link On 1
+s tablet_link SoundAlert Sound.StormIncoming
+sleep 2
+s tablet_link On 0
+s tablet_link SoundAlert Sound.None
 j StormIncomingUpdate
 
 WeatherStormStart:
