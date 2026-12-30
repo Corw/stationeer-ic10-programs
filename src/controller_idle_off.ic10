@@ -1,0 +1,21 @@
+# turn off device if it is powered on and not active
+alias device d0
+alias value r0
+alias ticks_on r1
+define timeout 240 # 240 should be 2 minutes
+
+idle:
+move ticks_on 0
+
+start:
+yield
+
+l value device On
+beqz value idle
+l value device Activate
+bgtz value idle
+add ticks_on ticks_on 1
+blt ticks_on timeout start
+s device On 0
+
+j start
