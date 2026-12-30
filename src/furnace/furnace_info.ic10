@@ -1,0 +1,32 @@
+# furnace info
+define advanced_furnace 545937711
+define diode 1311586884
+define import 0
+define export 1
+alias furnace r0
+alias processing r1
+alias loaded r2
+alias value r15
+alias on r14
+alias color r13
+
+lb furnace advanced_furnace ReferenceId Maximum
+lbn processing diode HASH("Processing") ReferenceId Maximum
+lbn loaded diode HASH("Loaded") ReferenceId Maximum
+
+start:
+yield
+
+ls value furnace import Occupied
+select color value Color.Yellow Color.Green 
+select on value 1 0
+s processing Color color
+s processing On on
+
+l value furnace Reagents
+select color value Color.Yellow Color.Green
+select on value 1 0
+s loaded Color color
+s loaded On on
+
+j start
