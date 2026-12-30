@@ -5,8 +5,8 @@ define part_requested 0
 define part_supply 10
 define part_delivering 20
 define part_silos 30
-define part_display_available 40
-define part_display_delivering 50
+define part_disp_available 40
+define part_disp_delivering 50
 alias index r0
 alias line r1
 alias offset r2
@@ -60,9 +60,9 @@ lbn mixing diode HASH("Mixing") ReferenceId Maximum
 pushing:
 add address part_silos index
 put db address silo_id
-add address part_display_available index
+add address part_disp_available index
 put db address display_available_id
-add address part_display_delivering index
+add address part_disp_delivering index
 put db address display_delivering_id
 s display_delivering_id Color Color.Yellow
 add index index 1
@@ -73,7 +73,7 @@ move index 0
 update_loop:
 add address part_silos index
 get silo_id db address
-add address part_display_available index
+add address part_disp_available index
 get display_available_id db address
 l value silo_id Quantity
 s display_available_id Setting value
@@ -107,15 +107,18 @@ add address part_silos index
 get silo_id db address
 l value silo_id Dispense
 bgtz value deliver_continue
+ls value silo_id 1 Occupied
+bgtz value deliver_continue
 l delivered silo_id ExportCount
 sub value requested delivered
-add address part_display_delivering index
+add address part_disp_delivering index
 get display_delivering_id db address
 s display_delivering_id Setting value
 blez value deliver_continue
 s mixing On 1
 s mixing Color Color.Yellow
 s silo_id Dispense 1
+sleep 0.5
 deliver_continue:
 add index index 1
 blt index 8 deliver_loop
